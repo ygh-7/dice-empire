@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>骰子帝国：循环大亨</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 主菜单 -->
+        <div id="main-menu" class="screen active">
+            <div class="menu-container">
+                <h1 class="game-title">🎲 骰子帝国：循环大亨</h1>
+                <p class="subtitle">摇骰子 · 建帝国 · 斗对手</p>
+                
+                <div class="menu-section">
+                    <h3>玩家设置</h3>
+                    <div class="player-setup">
+                        <div class="player-config">
+                            <label>玩家1</label>
+                            <input type="text" id="p1-name" value="玩家1" maxlength="8">
+                            <select id="p1-type">
+                                <option value="human">人类</option>
+                                <option value="ai-easy">AI 简单</option>
+                                <option value="ai-normal">AI 普通</option>
+                                <option value="ai-hard">AI 困难</option>
+                            </select>
+                        </div>
+                        <div class="player-config">
+                            <label>玩家2</label>
+                            <input type="text" id="p2-name" value="玩家2" maxlength="8">
+                            <select id="p2-type">
+                                <option value="human">人类</option>
+                                <option value="ai-easy" selected>AI 简单</option>
+                                <option value="ai-normal">AI 普通</option>
+                                <option value="ai-hard">AI 困难</option>
+                            </select>
+                        </div>
+                        <div class="player-config">
+                            <label>玩家3</label>
+                            <input type="text" id="p3-name" value="玩家3" maxlength="8">
+                            <select id="p3-type">
+                                <option value="none" selected>无</option>
+                                <option value="human">人类</option>
+                                <option value="ai-easy">AI 简单</option>
+                                <option value="ai-normal">AI 普通</option>
+                                <option value="ai-hard">AI 困难</option>
+                            </select>
+                        </div>
+                        <div class="player-config">
+                            <label>玩家4</label>
+                            <input type="text" id="p4-name" value="玩家4" maxlength="8">
+                            <select id="p4-type">
+                                <option value="none" selected>无</option>
+                                <option value="human">人类</option>
+                                <option value="ai-easy">AI 简单</option>
+                                <option value="ai-normal">AI 普通</option>
+                                <option value="ai-hard">AI 困难</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-section">
+                    <h3>游戏设置</h3>
+                    <div class="game-options">
+                        <div class="option-row">
+                            <label>胜利条件</label>
+                            <select id="win-condition">
+                                <option value="bankrupt">对手破产</option>
+                                <option value="monopoly">地产大亨 (5套同色)</option>
+                                <option value="laps">圈数冠军 (10圈)</option>
+                                <option value="timed">限时模式 (15分钟)</option>
+                            </select>
+                        </div>
+                        <div class="option-row">
+                            <label>初始金币</label>
+                            <select id="start-gold">
+                                <option value="1500">1500</option>
+                                <option value="2000" selected>2000</option>
+                                <option value="3000">3000</option>
+                            </select>
+                        </div>
+                        <div class="option-row">
+                            <label>主题风格</label>
+                            <select id="theme-select">
+                                <option value="cyber">赛博朋克</option>
+                                <option value="ancient">国风古镇</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="start-game" class="btn-primary">开始游戏</button>
+                <button id="load-game" class="btn-secondary">继续上次游戏</button>
+            </div>
+        </div>
+
+        <!-- 游戏主界面 -->
+        <div id="game-screen" class="screen">
+            <div class="game-layout">
+                <!-- 顶部信息栏 -->
+                <header class="game-header">
+                    <div class="season-info">
+                        <span id="season-badge">🌸 春季繁荣</span>
+                        <span id="lap-info">第 1 圈</span>
+                    </div>
+                    <div class="turn-info">
+                        <span id="current-player">玩家1 回合</span>
+                        <span id="timer">15:00</span>
+                    </div>
+                    <div class="header-actions">
+                        <button id="theme-toggle" class="btn-icon">🎨</button>
+                        <button id="save-game" class="btn-icon">💾</button>
+                        <button id="back-menu" class="btn-icon">🏠</button>
+                    </div>
+                </header>
+
+                <!-- 中间区域 -->
+                <div class="game-main">
+                    <!-- 左侧玩家面板 -->
+                    <aside class="players-panel" id="players-panel">
+                        <!-- 动态生成玩家卡片 -->
+                    </aside>
+
+                    <!-- 中间棋盘 -->
+                    <div class="board-wrapper">
+                        <canvas id="board-canvas"></canvas>
+                        <div id="board-overlay"></div>
+                    </div>
+
+                    <!-- 右侧操作面板 -->
+                    <aside class="action-panel">
+                        <div class="dice-area">
+                            <div class="dice-container">
+                                <div class="dice" id="dice1">
+                                    <div class="face front">1</div>
+                                    <div class="face back">6</div>
+                                    <div class="face right">3</div>
+                                    <div class="face left">4</div>
+                                    <div class="face top">5</div>
+                                    <div class="face bottom">2</div>
+                                </div>
+                                <div class="dice" id="dice2">
+                                    <div class="face front">1</div>
+                                    <div class="face back">6</div>
+                                    <div class="face right">3</div>
+                                    <div class="face left">4</div>
+                                    <div class="face top">5</div>
+                                    <div class="face bottom">2</div>
+                                </div>
+                            </div>
+                            <div class="dice-result" id="dice-result"></div>
+                        </div>
+
+                        <div class="controls">
+                            <button id="roll-dice" class="btn-primary btn-large">🎲 摇骰子</button>
+                            <button id="use-item" class="btn-secondary btn-large" disabled>🎒 使用道具</button>
+                            <button id="open-shop" class="btn-secondary btn-large">🏪 商店</button>
+                            <button id="end-turn" class="btn-secondary btn-large" disabled>结束回合</button>
+                        </div>
+
+                        <div class="log-area">
+                            <h4>📜 游戏日志</h4>
+                            <div id="game-log"></div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+
+        <!-- 商店弹窗 -->
+        <div id="shop-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>🏪 道具商店</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="shop-gold">你的金币: <span id="shop-gold">0</span></div>
+                    <div class="shop-items" id="shop-items"></div>
+                    <button id="refresh-shop" class="btn-secondary">🔄 刷新商店 (50金币)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 道具使用弹窗 -->
+        <div id="item-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>🎒 选择道具</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="inventory-items" id="inventory-items"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 事件弹窗 -->
+        <div id="event-modal" class="modal">
+            <div class="modal-content event-content">
+                <div class="event-icon" id="event-icon">🎲</div>
+                <h2 id="event-title">事件标题</h2>
+                <p id="event-desc">事件描述</p>
+                <button id="event-confirm" class="btn-primary">确定</button>
+            </div>
+        </div>
+
+        <!-- 结束画面 -->
+        <div id="game-over" class="screen">
+            <div class="game-over-content">
+                <h1 id="winner-title">🎉 胜利者</h1>
+                <p id="winner-reason">原因</p>
+                <div id="final-rank"></div>
+                <button id="restart-game" class="btn-primary">再来一局</button>
+                <button id="back-to-menu" class="btn-secondary">返回菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/player.js"></script>
+    <script src="js/shop.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/dice.js"></script>
+    <script src="js/board.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
